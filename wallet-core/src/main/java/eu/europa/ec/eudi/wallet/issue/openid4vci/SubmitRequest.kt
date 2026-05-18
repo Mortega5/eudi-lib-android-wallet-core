@@ -58,8 +58,15 @@ internal class SubmitRequest(
         offeredDocument: Offer.OfferedDocument,
         keyUnlockData: Map<KeyAlias, KeyUnlockData?>? = null,
     ): ResponseResult<SubmissionOutcome> {
-        val payload =
-            IssuanceRequestPayload.ConfigurationBased(offeredDocument.configurationIdentifier)
+        val payload = authorizedRequest.credentialIdentifiers
+            ?.get(offeredDocument.configurationIdentifier)
+            ?.firstOrNull()
+            ?.let { credentialId ->
+                IssuanceRequestPayload.IdentifierBased(
+                    offeredDocument.configurationIdentifier,
+                    credentialId
+                )
+            } ?: IssuanceRequestPayload.ConfigurationBased(offeredDocument.configurationIdentifier)
         val signers = unsignedDocument.getPoPSigners().toList()
 
         val (updatedAuthorizedRequest, outcome) = when (config.clientAuthenticationType) {
