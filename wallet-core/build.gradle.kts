@@ -82,8 +82,10 @@ android {
         }
     }
 
-    sourceSets.getByName("test").apply {
-        res.setSrcDirs(files("resources"))
+    sourceSets {
+        named("test") {
+            res.srcDirs("resources")
+        }
     }
 
     packaging {
